@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elda's Study Hub</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            --accent: #f59e0b;
+            --success: #10b981;
+            --error: #ef4444;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f3f4f6;
+            background-image: radial-gradient(#3b82f6 0.5px, #f3f4f6 0.5px);
+            background-size: 20px 20px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #1f2937;
+        }
+
+        #app-container {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 95%;
+            max-width: 500px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+
+        h1 { margin: 5px 0 5px 0; font-size: 2.2rem; color: #111827; }
+        .subtitle { color: #6b7280; margin-bottom: 25px; }
+
+        .mission-box {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: left;
+            margin-bottom: 25px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .mission-box h3 { margin: 0 0 8px 0; font-size: 1rem; color: #1e3a8a; }
+        .mission-box p { margin: 0; font-size: 0.9rem; line-height: 1.6; color: #4b5563; }
+
+        .fact-box {
+            font-size: 0.85rem;
+            background: #fffbeb;
+            color: #92400e;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.2s;
+        }
+
+        input:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+
+        .btn-main {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 16px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3); }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #f3f4f6;
+            padding: 16px;
+            margin-bottom: 10px;
+            width: 100%;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not([disabled]) { background: #f9fafb; border-color: #3b82f6; }
+        .correct { background: #10b981 !important; color: white; border-color: #059669; }
+        .wrong { background: #ef4444 !important; color: white; border-color: #dc2626; }
+
+        #explanation {
+            background: #f0fdf4;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: left;
+            border: 1px solid #bbf7d0;
+            display: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <!-- Home Page -->
+    <div id="home-page">
+        <h1>Quiz Hub</h1>
+        <p class="subtitle">Developed by <b>Elda Mulugeta</b></p>
+
+        <div class="fact-box">
+            <span>💡</span> <span id="random-fact">Did you know? Ethiopia has its own unique alphabet!</span>
+        </div>
+        
+        <div class="mission-box">
+            <h3>🌟 My Mission</h3>
+            <p>I built this for us! This app helps my fellow classmates master our Science, English, and Math curriculum in a fun way. Let's study together and ace those exams!</p>
+        </div>
+
+        <input type="text" id="student-name" placeholder="Enter your name">
+        <select id="student-grade">
+            <option value="">Select your Grade...</option>
+            <option value="6">Grade 6</option>
+            <option value="8">Grade 8</option>
+        </select>
+        
+        <button class="btn-main" onclick="startQuiz()">Start Learning! 🚀</button>
+    </div>
+
+    <!-- Quiz Page -->
+    <div id="quiz-page" class="hidden">
+        <div id="progress" style="color: #6b7280; font-weight: 600; margin-bottom: 15px;"></div>
+        <h2 id="question-text" style="font-size: 1.3rem; margin-bottom: 20px;"></h2>
+        <div id="options-container"></div>
+        <div id="explanation"></div>
+        <button id="next-btn" class="btn-main hidden" style="margin-top:20px;" onclick="loadNextQuestion()">Next Question →</button>
+    </div>
+
+    <!-- Result Page -->
+    <div id="result-page" class="hidden">
+        <div style="font-size: 4rem;">🏆</div>
+        <h1>Great Work!</h1>
+        <p id="final-score-text" style="font-size: 1.2rem; margin-bottom: 30px;"></p>
+        <button class="btn-main" onclick="location.reload()">Take Quiz Again</button>
+    </div>
+</div>
+
+<script>
+    const facts = [
+        "Did you know? Ethiopia is the land of origins!",
+        "Science Fact: The human heart beats about 100,000 times a day.",
+        "Math Fact: Zero was first used in ancient times!",
+        "English Fact: 'Queueing' is the only word with 5 vowels in a row.",
+        "Keep going! Learning is a superpower! ⚡"
+    ];
+    document.getElementById('random-fact').innerText = facts[Math.floor(Math.random() * facts.length)];
+
+    let currentGrade = "";
+    let studentName = "";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let filteredQuestions = [];
+
+    const questions = {
+        "6": [
+            { q: "In Ethiopia, soil is most likely to be washed away by heavy rain during which season?", a: ["Bega", "Kiremt", "Belg", "Tseday"], c: 1, e: "The Kiremt season (June to August) brings heavy rainfall to the Ethiopian highlands, which causes significant soil erosion if the land is not protected by trees or terraces." },
+            { q: "Which part of a plant absorbs water and minerals from the soil?", a: ["Leaf", "Flower", "Stem", "Root"], c: 3, e: "Roots act like straws to pull water and nutrients from the earth to keep the plant alive." },
+            { q: "What gas do humans breathe in to stay alive?", a: ["Carbon Dioxide", "Oxygen", "Nitrogen", "Methane"], c: 1, e: "Oxygen is vital for our cells to produce energy. We inhale it from the air and exhale carbon dioxide." },
+            { q: "Which organ pumps blood to all parts of the human body?", a: ["Lungs", "Brain", "Heart", "Stomach"], c: 2, e: "The heart is a muscular pump that ensures oxygen-rich blood reaches every part of your body." },
+            { q: "Which of the following is a simple machine?", a: ["Battery", "Computer", "Lever", "Engine"], c: 2, e: "A lever is a basic tool that helps us lift heavy loads with less effort by using a pivot point." },
+            { q: "What is the main source of energy for the Earth?", a: ["The Moon", "The Sun", "Electricity", "Wind"], c: 1, e: "Almost all energy on Earth, including the energy in our food and the heat in our atmosphere, comes from sunlight." },
+            { q: "Which planet is known as the 'Red Planet'?", a: ["Venus", "Jupiter", "Saturn", "Mars"], c: 3, e: "Mars looks red because its surface is covered in iron oxide, which is essentially rust." },
+            { q: "Which system controls our body using the brain and nerves?", a: ["Digestive", "Nervous", "Respiratory", "Circulatory"], c: 1, e: "The nervous system acts like a communication wire, sending signals from the brain to your muscles." },
+            { q: "What do trees produce that helps keep the air clean?", a: ["Carbon", "Oxygen", "Dust", "Nitrogen"], c: 1, e: "Through photosynthesis, trees take in carbon dioxide and release oxygen, which we need to breathe." },
+            { q: "Which sense organ helps you detect the smell of 'Doro Wat'?", a: ["Skin", "Ears", "Nose", "Eyes"], c: 2, e: "The nose contains olfactory receptors that send scent signals to the brain." },
+            { q: "What is the area of a rectangle with length 10cm and width 5cm?", a: ["15cm²", "50cm²", "30cm²", "25cm²"], c: 1, e: "Area is calculated by multiplying length times width: 10 * 5 = 50 square centimeters." },
+            { q: "If a shirt costs 200 Birr and has a 10% discount, what is the discount amount?", a: ["10 Birr", "2 Birr", "20 Birr", "50 Birr"], c: 2, e: "10% of 200 is calculated as (10/100) * 200, which equals 20 Birr." },
+            { q: "What is the value of 3/4 + 1/4?", a: ["4/8", "1", "3/16", "2/4"], c: 1, e: "When denominators are the same, you add the numerators: 3+1=4. So 4/4 equals 1 whole." },
+            { q: "How many sides does a hexagon have?", a: ["5", "6", "8", "4"], c: 1, e: "A hexagon is a polygon with six sides and six angles." },
+            { q: "Solve for x: x + 15 = 40", a: ["25", "35", "55", "15"], c: 0, e: "Subtract 15 from both sides: 40 - 15 = 25. So x must be 25." },
+            { q: "Which word is a synonym for 'Huge'?", a: ["Small", "Tiny", "Large", "Weak"], c: 2, e: "'Large' means the same thing as 'huge'. They both describe something of great size." },
+            { q: "Choose the correct verb: Chaltu _____ her homework every day.", a: ["do", "does", "doing", "done"], c: 1, e: "For third-person singular (He/She/It) in the present tense, we add 's' or 'es' to the verb." },
+            { q: "Identify the noun in this sentence: 'The lion lives in the forest.'", a: ["Lives", "In", "The", "Lion"], c: 3, e: "A noun is a person, place, or thing. In this case, 'Lion' and 'Forest' are nouns." },
+            { q: "What is the opposite of 'Difficult'?", a: ["Hard", "Easy", "Strong", "Fast"], c: 1, e: "'Easy' is the antonym of 'difficult'." },
+            { q: "Complete: I _____ to school yesterday.", a: ["go", "goes", "went", "going"], c: 2, e: "Because the sentence happens in the past ('yesterday'), we use the past tense of go, which is 'went'." }
+        ],
+        "8": [
+            { q: "Which of the following is a chemical symbol for Sulphur?", a: ["Na", "Si", "S", "Sn"], c: 2, e: "S is the universal chemical symbol for the element Sulphur on the Periodic Table." },
+            { q: "In Addis Ababa markets, which of these is an 'indigenous' unit of measurement?", a: ["Kilogram", "Meter Tape", "Sini", "Liter"], c: 2, e: "A 'Sini' is a traditional small cup used locally to measure small quantities of items like coffee beans." },
+            { q: "Which part of the atom has a positive charge?", a: ["Electron", "Neutron", "Proton", "Nucleus"], c: 2, e: "Protons are positively charged particles found inside the nucleus of an atom." },
+            { q: "What is the chemical formula for Silver Chloride?", a: ["NaCl", "AgCl", "MgO", "FeS"], c: 1, e: "Silver has the symbol 'Ag' and Chloride is 'Cl', making the formula AgCl." },
+            { q: "Which of the following is a physical quantity?", a: ["Luminous Intensity", "Beauty", "Happiness", "Smell"], c: 0, e: "Luminous intensity is a fundamental physical quantity that measures the power of light emitted by a source." },
+            { q: "The study of physical processes in living things is called:", a: ["Biochemistry", "Geophysics", "Biophysics", "Physical Chemistry"], c: 2, e: "Biophysics uses the laws of physics to explain how biological systems work." },
+            { q: "Which of these is a homogeneous mixture?", a: ["Sand and water", "Salt dissolved in water", "Oil and water", "Soil"], c: 1, e: "A homogeneous mixture has a uniform composition throughout. Salt dissolves completely so you cannot see the separate parts." },
+            { q: "Which step of scientific investigation involves making an 'educated guess'?", a: ["Observation", "Conclusion", "Hypothesis", "Experiment"], c: 2, e: "A hypothesis is a tentative explanation or prediction that can be tested." },
+            { q: "The speed of light is approximately:", a: ["300,000 km/s", "1,000 km/s", "5,000 km/s", "150,000 km/s"], c: 0, e: "Light is incredibly fast, traveling at about 300,000 kilometers every single second." },
+            { q: "Which system is responsible for breaking down food into nutrients?", a: ["Circulatory", "Respiratory", "Digestive", "Skeletal"], c: 2, e: "The digestive system uses mechanical and chemical processes to turn food into energy for your body." },
+            { q: "If 2x + 10 = 30, what is x?", a: ["20", "10", "5", "15"], c: 1, e: "First subtract 10: 2x = 20. Then divide by 2: x = 10." },
+            { q: "What is the square root of 144?", a: ["10", "14", "12", "16"], c: 2, e: "12 times 12 equals 144, so the square root is 12." },
+            { q: "A circle has a radius of 7cm. What is its circumference? (Use π = 22/7)", a: ["44cm", "14cm", "154cm", "22cm"], c: 0, e: "Circumference = 2 * π * r. So, 2 * (22/7) * 7 = 44cm." },
+            { q: "Simplify: (x^2) * (x^3)", a: ["x^6", "x^5", "2x^5", "x^1"], c: 1, e: "When multiplying terms with the same base, you add the exponents: 2 + 3 = 5." },
+            { q: "What is the sum of interior angles of a triangle?", a: ["90°", "360°", "180°", "270°"], c: 2, e: "In any Euclidean triangle, the sum of the three interior angles is always 180 degrees." },
+            { q: "Choose the word with a similar meaning to 'Various':", a: ["Unique", "Similar", "Different", "Same"], c: 2, e: "'Various' describes a collection of items that are different from each other." },
+            { q: "What is the past participle of 'Write'?", a: ["Wrote", "Written", "Writing", "Writes"], c: 1, e: "Write (present), Wrote (past), Written (past participle)." },
+            { q: "Which sentence is in the present continuous tense?", a: ["I ate lunch.", "I am eating lunch.", "I will eat lunch.", "I eat lunch."], c: 1, e: "Present continuous uses 'am/is/are' + verb ending in '-ing' to show action happening right now." },
+            { q: "Identify the adjective: 'The tall building is new.'", a: ["Building", "Is", "Tall", "The"], c: 2, e: "An adjective describes a noun. 'Tall' describes the building." },
+            { q: "Which of these is a conjunction?", a: ["But", "Run", "Quickly", "Apple"], c: 0, e: "Conjunctions like 'but', 'and', or 'or' are used to connect words or parts of sentences." }
+        ]
+    };
+
+    function startQuiz() {
+        studentName = document.getElementById('student-name').value;
+        currentGrade = document.getElementById('student-grade').value;
+        if (!studentName || !currentGrade) {
+            alert("Hey! Please enter your name and choose a grade level.");
+            return;
+        }
+        filteredQuestions = questions[currentGrade];
+        document.getElementById('home-page').classList.add('hidden');
+        document.getElementById('quiz-page').classList.remove('hidden');
+        loadNextQuestion();
+    }
+
+    function loadNextQuestion() {
+        if (currentQuestionIndex >= filteredQuestions.length) {
+            showResults();
+            return;
+        }
+        document.getElementById('progress').innerText = `Question ${currentQuestionIndex + 1} of ${filteredQuestions.length}`;
+        const qData = filteredQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = qData.q;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+
+        qData.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.className = 'option-btn';
+            btn.onclick = () => {
+                const btns = document.querySelectorAll('.option-btn');
+                btns.forEach(b => b.disabled = true);
+                if (i === qData.c) {
+                    btn.classList.add('correct');
+                    score++;
+                } else {
+                    btn.classList.add('wrong');
+                    btns[qData.c].classList.add('correct');
+                }
+                document.getElementById('explanation').innerHTML = `<strong>${i === qData.c ? 'Correct!' : 'Keep learning!'}</strong><p>${qData.e}</p>`;
+                document.getElementById('explanation').style.display = 'block';
+                document.getElementById('next-btn').classList.remove('hidden');
+                currentQuestionIndex++;
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function showResults() {
+        document.getElementById('quiz-page').classList.add('hidden');
+        document.getElementById('result-page').classList.remove('hidden');
+        document.getElementById('final-score-text').innerText = `Awesome job, ${studentName}! You got ${score} out of ${filteredQuestions.length} correct.`;
+    }
+</script>
+</body>
+</html>
